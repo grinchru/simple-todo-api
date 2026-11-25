@@ -1,16 +1,27 @@
-from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel, Field
+from fastapi import FastAPI, HTTPException, Depends
+from pydantic import BaseModel, Field, ConfigDict
+import models
+from database import engine, SessionLocal
+from typing import Annotated
+from sqlalchemy.orm import Session
+
+models.Base.metadata.create_all(bind=engine)
 
 app = FastAPI()
-
-tasks = []
-task_id = 1
 
 class NewTask(BaseModel):
     title: str = Field(min_length=3, max_length=50)
     description: str | None = Field(default=None, max_length=200)
 
 class TaskUpdate(BaseModel):
+    done: bool
+
+class TaskOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    
+    id: int
+    title: str
+    description: str | None = None
     done: bool
 
 @app.post("/tasks", status_code=201)
