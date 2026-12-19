@@ -54,21 +54,4 @@ def get_task(db: DbDep, task_id: int):
     if task is None:
         raise HTTPException(status_code=404, detail="Задача не найдена")
     return task
-  
-@app.delete("/tasks/{task_id}", status_code=204, summary="Удалить задачу")
-def delete_task(db: DbDep, task_id: int):
-    task = db.get(models.Task, task_id)
-    if task is None:
-        raise HTTPException(status_code=404, detail="Такой задачи для удаления нет")
-    db.delete(task)
-    db.commit()
 
-@app.patch("/tasks/{task_id}", response_model=TaskOut, summary="Обновить статус задачи")
-def change_status_done(db: DbDep, task_id: int, task_status: TaskUpdate):
-    task = db.get(models.Task, task_id)
-    if task is None:
-        raise HTTPException(status_code=404, detail="Задача не найдена")
-    task.done = task_status.done
-    db.commit()
-    db.refresh(task)
-    return task
